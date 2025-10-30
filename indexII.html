@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News of the Week</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>News of the Week</h1>
+            <p>O maior resumo semanal do que importa em marketing, programação e ciência de dados ☕</p>
+        </div>
+    </header>
+
+    <section class="signup">
+        <div class="container">
+            <p>Fique por dentro das últimas edições:</p>
+            <button type="button" onclick="location.href='noticias.html'">Ver notícias</button>
+        </div>
+    </section>
+
+    <!-- Container onde as notícias serão inseridas pelo script.js -->
+    <div id="noticias" class="container"></div>
+
+    <script>
+      // Segurança: só atualiza se existir variável `article` (evita erro se executado isoladamente)
+      if (typeof article !== 'undefined') {
+        document.getElementById("noticias").innerHTML = `
+          <h3>${article.title}</h3>
+          <p>${article.description}</p>
+          <a href="${article.url}" target="_blank" rel="noopener noreferrer">Leia mais</a>
+        `;
+      }
+    </script>
+
+    <section class="testimonials">
+        <div class="container">
+            <h2>Depoimentos da audiência</h2>
+            <div class="testimonial">
+                <p>“Perfeito para quem quer se atualizar rápido. Não perco nenhuma edição!”</p>
+                <span>— Ana Clara</span>
+            </div>
+            <div class="testimonial">
+                <p>“News of the Week conseguiu transformar meu planejamento semanal. Informação clara e objetiva.”</p>
+                <span>— Rafael Souza</span>
+            </div>
+            <div class="testimonial">
+                <p>“Conteúdo de qualidade, sem enrolação. Recomendo demais!”</p>
+                <span>— Camila Lemos</span>
+            </div>
+            <div class="testimonial">
+                <p>“Leitura rápida e direta, perfeita pra quem trabalha com marketing e dados.”</p>
+                <span>— Lucas Pereira</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>© 2025 News of the Week. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

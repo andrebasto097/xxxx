@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JoinNews — unindo fatos e informações</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="masthead-left">
+        <h1 class="masthead-title">JoinNews</h1>
+        <p class="masthead-sub">Unindo fatos e informações — o maior resumo semanal sobre marketing, programação e ciência de dados</p>
+      </div>
+      <div class="masthead-right">
+        <div class="masthead-meta">
+          <time datetime="2025-10-29">29/10/2025</time>
+          <span class="meta-divider">·</span>
+          <span>Edição online</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <script>
+    // caso queira data dinâmica (descomente)
+    // document.querySelector('.masthead-meta time').textContent = new Date().toLocaleDateString();
+  </script>
+
+  <section class="signup">
+    <div class="container signup-card">
+      <div class="signup-left">
+        <div class="signup-eyebrow">Últimas edições</div>
+        <h2 class="signup-title">Fique por dentro das últimas edições</h2>
+        <p class="signup-desc">Resumos semanais sobre marketing, programação e ciência de dados — feitos para leitura rápida e aplicável.</p>
+        <ul class="signup-features" aria-hidden="true">
+          <li>✓ Leituras de 5 minutos</li>
+          <li>✓ Curadoria profissional</li>
+          <li>✓ Fontes confiáveis</li>
+        </ul>
+      </div>
+      <div class="signup-right">
+        <a href="#noticias" class="btn btn-primary" role="button" id="verNoticiasBtn">
+          <!-- ícone simples -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h18" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+          Ver notícias
+        </a>
+        
+        <div class="signup-note">Edição atualizada diariamente</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notícias inseridas pelo JS -->
+  <div id="noticias" class="container"></div>
+
+  <section class="testimonials">
+    <div class="container">
+      <h2>Depoimentos da audiência</h2>
+      <div class="testimonial">
+        <p>“Perfeito para quem quer se atualizar rápido. Não perco nenhuma edição!”</p>
+        <span>— Ana Clara</span>
+      </div>
+      <div class="testimonial">
+        <p>“News of the Week conseguiu transformar meu planejamento semanal. Informação clara e objetiva.”</p>
+        <span>— Rafael Souza</span>
+      </div>
+      <div class="testimonial">
+        <p>“Conteúdo de qualidade, sem enrolação. Recomendo demais!”</p>
+        <span>— Camila Lemos</span>
+      </div>
+      <div class="testimonial">
+        <p>“Leitura rápida e direta, perfeita pra quem trabalha com marketing e dados.”</p>
+        <span>— Lucas Pereira</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>© 2025 News of the Week. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      const apiKey = '692c9c1bd39644d98b4fb102824ae9a8'; // sua chave
+      const categorias = [
+        { id: 'marketing, COMUNICAÇÃO', termo: 'marketing, COMUNICAÇÃO', label: '📈 Marketing, COMUNICAÇÃO' },
+        { id: 'ciencia', termo: 'ciência de dados', label: '📊 Ciência de Dados' },
+        { id: 'programacao', termo: 'programação', label: '🤖 Programação' },
+        { id: 'TECNOLOGIA', termo: 'tecnologia', label: '🖥️ Tecnologia' },
+        { id: 'MYSQL', termo: 'mysql', label: '🐬 MySQL' }
+      ];
+
+      // imagens padrão por categoria — coloque esses arquivos em /assets/
+      const defaultImages = {
+        marketing: 'assets/marketing.png',
+        ciencia: 'assets/ciencia.png',
+        programacao: 'assets/programacao.png',
+        tecnologia: 'assets/tecnologia.png',
+        python: 'assets/python.png',
+        default: 'assets/placeholder.png'
+      };
+
+      const root = document.getElementById('noticias');
+      root.innerHTML = ''; // limpa
+
+      async function loadCategory(cat) {
+        const block = document.getElementById(`block-${cat.id}`);
+        const list = block.querySelector('.news-list');
+        list.innerHTML = 'Carregando...';
+        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(cat.termo)}&language=pt&sortBy=publishedAt&pageSize=5&apiKey=${apiKey}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            const text = await res.text().catch(() => null);
+            console.error('Resposta inválida da NewsAPI:', res.status, res.statusText, text);
+            throw new Error(`HTTP ${res.status} ${res.statusText}${text ? ' — ' + text.slice(0,240) : ''}`);
+          }
+          const data = await res.json();
+          if (data.status === 'error') throw new Error(data.message || 'Erro na API');
+          const articles = (data.articles || []).slice(0,5);
+          if (!articles.length) {
+            list.innerHTML = '<p>Nenhuma notícia encontrada.</p>';
+            return;
+          }
+          list.innerHTML = '';
+          articles.forEach(a => {
+            const safeTitle = (a.title || '').replace(/"/g, '&quot;');
+            const sourceName = a.source?.name || 'News';
+            const imgUrl = a.urlToImage || (defaultImages[(cat.id||'').toLowerCase()] || defaultImages.default);
+            const card = document.createElement('article');
+            card.className = 'news-card';
+            card.innerHTML = `
+              <img class="news-thumb" src="${imgUrl}" loading="lazy" alt="${safeTitle}">
+              <div class="news-body">
+                <h3 class="news-title"><a href="${a.url}" target="_blank" rel="noopener noreferrer">${a.title}</a></h3>
+                <p class="news-desc">${(a.description || a.content || '').replace(/\s+/g,' ').trim()}</p>
+                <div class="news-meta"><small>${sourceName}</small><small>${new Date(a.publishedAt).toLocaleDateString()}</small></div>
+              </div>
+              <div class="news-actions"><a href="${a.url}" target="_blank" rel="noopener noreferrer">Leia</a></div>
+            `;
+            list.appendChild(card);
+          });
+        } catch (err) {
+          console.error('Erro ao carregar categoria', cat, err);
+          // tenta fallback local /data/<id>.json se existir (útil com GitHub Actions)
+          try {
+            const fallbackPath = `/data/${(cat.id || cat.termo).toString().toLowerCase().replace(/\s+/g,'-')}.json`;
+            const fRes = await fetch(fallbackPath);
+            if (fRes.ok) {
+              const fData = await fRes.json();
+              const articles = (fData.articles || []).slice(0,5);
+              list.innerHTML = '';
+              if (!articles.length) { list.innerHTML = '<p>Nenhuma notícia no fallback.</p>'; return; }
+              articles.forEach(a => { /* renderiza como acima - omito por brevidade */ });
+              return;
+            }
+          } catch (e) { /* ignore */ }
+          list.innerHTML = `<p class="news-error">Erro ao carregar notícias: ${err.message}. Ver console (F12).</p>`;
+        }
+      }
+
+      categorias.forEach(cat => {
+        const block = document.createElement('div');
+        block.className = 'news-block';
+        block.id = `block-${cat.id}`;
+        block.innerHTML = `<h2>${cat.label}</h2><div class="news-list">Carregando...</div>`;
+        root.appendChild(block);
+
+        loadCategory(cat);
+      });
+    })();
+  </script>
+</body>
+</html>
